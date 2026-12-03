@@ -1,6 +1,6 @@
 # 魔法學院2.0
 
-- 主站：https://jacky011163-byte.github.io/forest-academy1151203/ ，GitHub Pages 由 main 根目錄部署。
+- 主站：https://jacky011163-byte.github.io/magic-academy-2/ ，GitHub Pages 由 main 根目錄部署。
 - 來源：由先前版本（commit `f210a73`，2026-12-02，題目池第 4 版）去識別化後整理而成，不帶舊歷史。完整備份存放於家長的私人倉庫。
 - 規劃、出題、題目池與網站修改都由 Claude 負責；改動一律開 PR，家長說「發布」才合併。
 - 題目池：`practice-pool-data.js`（網站內建，開新回合時比本機新就自動套用）。題目要有 `verify.check`（發布前自我核對日期）才會出；舊題目池的 `verify.gpt` 仍相容。
