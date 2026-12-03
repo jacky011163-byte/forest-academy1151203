@@ -1,4 +1,4 @@
-# 森林魔法學院
+# 魔法學院2.0
 
 - 主站：https://jacky011163-byte.github.io/forest-academy1151203/ ，GitHub Pages 由 main 根目錄部署。
 - 來源：由先前版本（commit `f210a73`，2026-12-02，題目池第 4 版）去識別化後整理而成，不帶舊歷史。完整備份存放於家長的私人倉庫。

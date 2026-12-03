@@ -1,7 +1,7 @@
 'use strict';
 
 function moonlightScene(chinese) {
-  const title = chinese ? '中土世界' : '森林魔法學院';
+  const title = chinese ? '中土世界' : '魔法學院2.0';
   const asset = chinese ? 'rune-gate' : 'moonlight-academy';
   const routes = chinese
     ? [['形音義 30題', "cnStart('forest')"], ['成語 20題', "cnStart('words')"], ['改錯字 10題', "cnStart('correction')"]]
