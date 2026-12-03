@@ -20,6 +20,8 @@ const poolSource = value => poolText(value?.kind) && poolText(value.ref);
 const poolItems = pool => pool ? [...pool.english.grammar,...pool.english.words,...pool.english.readings,
   ...pool.chinese.language,...pool.chinese.passages] : [];
 const poolRounds = () => initCampaign().poolRounds || {};
+// 每週五是錯題回測日（家長 12/3 決定）：不出新題，只出做過的題目、錯題換句與到期複習；閱讀改出已讀再練。
+const poolRetestDay = day => poolDate(String(day||'').slice(0,10)) && new Date(String(day).slice(0,10)+'T00:00:00Z').getUTCDay()===5;
 const poolRound = key => poolRounds()[key];
 
 function poolBank(subject, id) {
@@ -256,6 +258,7 @@ function poolSelector(pool, day, key, history=poolHistory()) {
   }
   function eligible(item) {
     if (!poolVerified(item)||retired.has(item.itemId)||day<item.earliestDate||item.latestDate&&day>item.latestDate) return false;
+    if (poolRetestDay(day)&&item.evidenceGoal&&item.evidenceGoal!=='cross_day_retest') return false;
     const ref={...poolDescriptor(item,pool),id:item.itemId};
     if(today.some(r=>conflicts(ref,r,false))||selected.some(r=>conflicts(ref,r,true))) return false;
     if(item.requires) {
@@ -431,9 +434,13 @@ function poolMakeSnapshot(key,day) {
   const {evidence}=selector.history;
   const gaps={}, passages={};
   let rereads=null;
+  // 錯題回測日：補位題只用孩子做過的題目或同考點（換句），不出沒做過的新考點。
+  const retest=poolRetestDay(day);
+  const seenIds=new Set(evidence.map(e=>e.id)), seenFamilies=new Set(evidence.map(e=>e.family));
+  const seen=(q,kind)=>{const r=poolQuestionRef(q,kind);return seenIds.has(r.id)||seenFamilies.has(r.family);};
   for(const kind of POOL_KINDS) {
     const {active,fallback,reread}=poolAvailableReading(kind,selector,pool);
-    const choice=active[0]||fallback[0]||reread[0]||null;
+    const choice=(retest?reread[0]||active[0]||fallback[0]:active[0]||fallback[0]||reread[0])||null;
     passages[kind]=choice;
     if(choice) selector.add({...choice.pool,id:choice.id});
     if(!active.length) gaps[kind]=5;
@@ -442,6 +449,7 @@ function poolMakeSnapshot(key,day) {
   function pick(category, count, baseline, expanded, maker, kind) {
     const available=poolItems(pool).filter(q=>poolEntryKind(q)===category&&selector.eligible(q));
     const list=[];
+    if(retest) {baseline=baseline.filter(q=>seen(q,kind));expanded=expanded.filter(q=>seen(q,kind));}
     function add(q, relax=0) {
       const ref=poolQuestionRef(q,kind);
       if(!poolFallbackOk(selector,ref,relax)) return false;
@@ -474,7 +482,8 @@ function poolMakeSnapshot(key,day) {
   }
   const grammarBase=poolBaseGrammar(), activeUnit=latestWeeklyUnit().unit;
   const rawGrammar=EXAM_QUESTIONS.filter(q=>Array.isArray(q.options)&&q.options.includes(q.answer)&&!q.passage);
-  const grammar=[
+  const grammar=retest?pick('grammarReview',40,grammarBase,
+    rawGrammar.map(q=>examQuestion(q,'review')),q=>poolGrammarQuestion(q,pool,'review'),'grammar'):[
     ...pick('grammarNewUnit',15,grammarBase.filter(q=>q[7]==='new'),
       rawGrammar.filter(q=>q.unit===activeUnit).map(q=>examQuestion(q,'new')),q=>poolGrammarQuestion(q,pool,'new'),'grammar'),
     ...pick('grammarReview',25,grammarBase.filter(q=>q[7]!=='new'),
@@ -514,9 +523,10 @@ function poolMakeSnapshot(key,day) {
     localEventDate=dateFor;
   }
   const words=[];
-  for(const [scope,count] of [['new',15],['existing',25]]) {
+  for(const [scope,count] of retest?[['existing',40]]:[['new',15],['existing',25]]) {
     const base=wordBase.filter(q=>q[6]===scope);
-    for(let relax=0;relax<=3&&words.filter(q=>q[6]===scope).length<count;relax++) for(const original of [...base,...wordExtra[scope]]) {
+    const candidates=[...base,...wordExtra[scope]].filter(q=>!retest||seen(q,'words'));
+    for(let relax=0;relax<=3&&words.filter(q=>q[6]===scope).length<count;relax++) for(const original of candidates) {
       if(words.filter(q=>q[6]===scope).length>=count) break;
       const q=structuredClone(original), item=wordItems.get(wordKey(q[4]));
       if(relax===0&&item&&selector.eligible(item)&&(item.mode==='any'||item.mode===q[5])) q[8]={...q[8],pool:poolDescriptor(item,pool)};
@@ -548,7 +558,7 @@ function poolMakeSnapshot(key,day) {
     .map((q,index)=>cn40QuestionSnapshot(q,'mixed:'+index));
   const earlierKeys=new Set(evidence.filter(row=>row.day===day&&row.round&&row.round!==key).map(row=>row.round));
   for(const previous of Object.keys(poolRounds())) if(poolDay(previous)===day&&previous!==key) earlierKeys.add(previous);
-  return {key,day,roundOfDay:earlierKeys.size+1,created:new Date().toISOString(),poolId:pool?.poolId||null,poolRevision:pool?.revision||null,
+  return {key,day,retestDay:retest,roundOfDay:earlierKeys.size+1,created:new Date().toISOString(),poolId:pool?.poolId||null,poolRevision:pool?.revision||null,
     grammar,words,chinese,passages,uncovered:Object.fromEntries(Object.entries(gaps).filter(([,count])=>count>0)),
     missingReading:POOL_KINDS.filter(kind=>!passages[kind]),rereadReading:rereads||{}};
 }
@@ -643,6 +653,7 @@ function startNextPracticeRound() {
   poolInstallRound(round);
   save();
   page('daily');
+  if(round.retestDay) note('今天是週五錯題回測日：只出做過的題目與錯題換句，閱讀是已讀再練。');
   return true;
 }
 
