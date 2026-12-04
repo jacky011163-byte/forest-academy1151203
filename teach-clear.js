@@ -1,16 +1,13 @@
 'use strict';
 // 2026-12-02 答錯教學說明補強（家長要求「答錯後的教學說明要清楚」）。
 // 原則：每題有「為什麼是這個答案」的一句話、一句容易記的口訣、一個短例句。
-// 1. 原卷題原本只有「本題考點：…本題選「X」」的通用說明（87 題）與 Unit 30 三題，改成逐題說明。
+// 1. （舊）原卷題原本只有「本題考點：…本題選「X」」的通用說明（87 題）與 Unit 30 三題，改成逐題說明。
 // 2. 沒有老師卡的文法題：依題目內容對到既有老師卡；題目池題目用自己的 helper（口訣＋例句）。
 // 3. 單字答錯：多給「你選的字是什麼意思」、拼字差在哪、拆音節與例句。
 // 4. 閱讀答錯：依題型給解題方法（細節、主旨、推論、指涉…）。
 
 // ---- 1. 逐題說明：[說明, 老師卡 key（空字串＝用下面的口訣／例句）, 口訣, 例句]
-const TEACH_FIX_SOURCES = {
-  S1: '1SMA2xG-aSmMdjFPwnpMqs8-s1776BqXf', S2: '1ypy8Lt_IjJ4J7JdRgeBFFY4E82hRhOZV',
-  S3: '1CSj-GhHcfb5rdDXE9EQKgkoiec8pcygE', S4: '162UpWP_3wzHnr5AFemXMauTfsD2YJ77x'
-};
+const TEACH_FIX_SOURCES = {};
 const TF_IT = ['', 'It 先當替身站前面，真正的主詞是後面的 to＋原形。', 'It is important to drink water.'];
 const TF_IMP = ['', '沒有主詞、叫人去做：原形動詞開頭。「…, and」＝就會；「…, or」＝否則。', 'Hurry up, or you will be late.'];
 const TF_STOP = ['', 'stop＋V-ing＝停掉正在做的事；stop＋to＋原形＝停下來去做另一件事。', 'Stop talking! / He stopped to drink some water.'];
@@ -18,96 +15,6 @@ const TF_CAN_WAIT = ['', 'be good at（介系詞）＋V-ing；can’t wait to＋
 const TF_PAST_PROG = ['', '過去某一刻「正在做」：was／were＋V-ing。', 'I was reading when Mom came home.'];
 const TF_ASK_NOT = ['request'];
 const TEACH_FIXES = {
-  'S1:1': ['句首當主詞的是「玩水這件事」，動作要變成名詞，用 V-ing：Playing in the water。', 'learned-gerund'],
-  'S1:2': ['It is＋（某人的）dream／important＋to＋原形：It 先代替後面的 to join the team。', ...TF_IT],
-  'S1:3': ['enjoy 後面接 V-ing：Kevin enjoyed collecting toy cars。', 'learned-gerund'],
-  'S1:4': ['about 是介系詞，介系詞後面的動作用 V-ing：thinking about taking a trip。', 'learned-gerund'],
-  'S1:5': ['句意是「她需要少吃，不然瘦不下來」。need to＋原形；enjoy、keep、practice 後面要接 V-ing，不能接 to eat。', '', 'need／want／plan 接 to＋原形；enjoy／keep／practice 接 V-ing。', 'I need to sleep. / I enjoy sleeping.'],
-  'S1:6': ['love to＋原形；and 後面的第二個動作和第一個對齊，to 可以省略：to do…and (to) listen。', '', 'and 前後的動作要長得一樣。', 'I like to read and (to) draw.'],
-  'S1:7': ['getting up early 當主詞，是「一件事」，用 Is；have trouble＋V-ing＝做…有困難。', '', '動名詞當主詞算單數；have trouble＋V-ing。', 'Swimming is fun. / I have trouble sleeping.'],
-  'S1:8': ['be good at 的 at 是介系詞，後面用 dancing；can’t wait to＋原形：can’t wait to watch。', ...TF_CAN_WAIT],
-  'S1:9': ['找錯的：plan、want、would like 後面都接 to play；enjoy 要接 playing，所以 enjoys to play 是錯的。', '', 'enjoy 後面只接 V-ing。', 'I enjoy playing tennis.'],
-  'S1:10': ['後句說「何不計畫當廚師」，和廚師有關的有趣活動是 Cooking。', '', '選擇題先找上下文線索：chef → cooking。', 'Painting is fun, so why not be an artist?'],
-  'S1:11': ['like 後面接 to＋原形或 V-ing 都可以；選項裡只有 to make 寫法正確。', '', 'like／love／hate／begin 後面兩種都可以。', 'I like to swim. = I like swimming.'],
-  'S1:12': ['keep＋V-ing（一直做）；practice 也接 V-ing，所以是 kept practicing swimming。', 'learned-gerund'],
-  'S1:13': ['ask＋人＋to＋原形；叫人「不要」做，not 放在 to 前面：asked my brother not to drink。', ...TF_ASK_NOT],
-  'S1:14': ['It is important to＋原形：It 代替後面的 to have enough vegetables。', ...TF_IT],
-  'S1:15': ['should 是助動詞，後面接原形 be：should be my son’s favorite。', '', '助動詞 can／will／should／must 後面一律原形。', 'You should be careful.'],
-  'S1:16': ['句子沒有主詞，是叫人做事的祈使句，用原形 Study；「…, or you will fail」＝否則會不及格。', ...TF_IMP],
-  'S1:17': ['主詞是 Cooking lessons，真正的名詞 lessons 是複數，be 動詞用 are。', '', '找主詞裡真正的名詞決定單複數。', 'These books are interesting.'],
-  'S1:18': ['After you ___ it：after 後面有主詞 you，是完整句子，動詞用原形 finish（現在式）。', '', 'after＋主詞＋動詞；沒有主詞時 after＋V-ing。', 'After you finish it, … / After finishing it, …'],
-  'S1:20': ['看到很多鳥，要「停止走路」來看，用 stop walking。', ...TF_STOP],
-  'S1:21': ['would like＋人＋to＋原形：would like us to take…；need to＋原形：need to prepare。', 'learned-infinitive'],
-  'S1:22': ['提醒「飯前記得要去洗手」，是還沒做的事：Remember to＋原形。', '', 'remember to＋原形＝記得要去做；remember＋V-ing＝記得做過。', 'Remember to lock the door.'],
-  'S1:23': ['decide to＋原形；否定把 not 放在 to 前面：decided not to go camping。', 'learned-infinitive'],
-  'S1:24': ['「何不停下來休息一下」是停下來去做另一件事：stop to take a break。', ...TF_STOP],
-  'S1:25': ['句首沒有主詞，是祈使句，用原形 Practice；「…, and you will pass」＝就會通過。', ...TF_IMP],
-  'S2:1': ['人當主詞說花時間：spend＋時間＋V-ing，而且是過去，用 spent…doing。', 'spend'],
-  'S2:2': ['It 開頭說花時間：It takes／took＋人＋時間＋to＋原形。', 'spend'],
-  'S2:3': ['事情（Playing badminton）當主詞花時間，用 take：takes me forty minutes。', 'spend'],
-  'S2:4': ['花「錢」用 cost；Did 後面動詞用原形 cost。', 'spend'],
-  'S2:5': ['問「花多久時間」用 How long；How much 問錢，How often 問多常。', '', 'How long 問時間長短，How much 問錢，How often 問次數。', 'How long did it take? — About ten minutes.'],
-  'S2:6': ['人花錢買東西：spend＋錢＋on＋東西。', 'spend'],
-  'S2:7': ['人當主詞：spend＋時間＋on＋事情；事情（designing）當主詞：took＋人＋時間。', 'spend'],
-  'S2:8': ['It took＋人＋時間＋to＋原形：It took the police much time to find out…。', 'spend'],
-  'S2:9': ['回答是「幾千元」，問價錢用 How much。', '', 'How much 問錢，How long 問時間。', 'How much is this pen? — Ten dollars.'],
-  'S2:10': ['事情（蓋捷運站）花「錢」用 cost：cost the city nine million dollars；take 用在花時間。', 'spend'],
-  'S2:11': ['天氣晴朗，「所以」去健行：前因後果用 so。', '', 'so＝所以；but＝但是；though＝雖然。', 'It rained, so we stayed home.'],
-  'S2:12': ['哥哥開門的那一刻，Ruby「正在煮飯」，過去某一刻正在做：was cooking。', ...TF_PAST_PROG],
-  'S2:13': ['去做某種活動用 go＋V-ing；the other day（前幾天）是過去，所以 went sailing。', '', 'go＋V-ing＝去做某活動。', 'We went swimming yesterday.'],
-  'S2:14': ['問 How long did it take…?，就用 It took me＋時間 回答。', 'spend'],
-  'S2:15': ['要找的人不在，電話裡常問「要留言嗎？」；下一句 I can call him later 也對得上。', '', '對話題先看下一句的回答，再回頭選問句。', 'He is out. Do you want to leave a message?'],
-  'S3:1': ['It was important for＋人＋to＋原形：for Sam to finish his homework。', ...TF_IT],
-  'S3:2': ['句首當主詞的動作用 V-ing：Playing sports…is good。', 'learned-gerund'],
-  'S3:3': ['spelling long words 當主詞是一件事，用 Is；have trouble＋V-ing。', '', '動名詞當主詞算單數；have trouble＋V-ing。', 'Swimming is fun. / I have trouble sleeping.'],
-  'S3:4': ['ask＋人＋to＋原形 → to practice；practice＋V-ing → speaking。', '', 'ask 人 to＋原形；practice＋V-ing。', 'Mom asked me to practice playing the piano.'],
-  'S3:5': ['about 是介系詞，後面的動作用 V-ing：talking about going on a picnic。', 'learned-gerund'],
-  'S3:6': ['回答是「老師」，是想當什麼：want to be；plan to＋原形：plan to find。', 'learned-infinitive'],
-  'S3:7': ['like＋人＋to＋原形，否定是 not to go；getting enough sleep 當主詞用 V-ing。', '', 'like 人 not to＋原形；動名詞可以當主詞。', 'Mom likes us not to stay up late.'],
-  'S3:8': ['空格後是 playing，只有 enjoy 接 V-ing；plan、want、would like 都接 to＋原形。', 'learned-gerund'],
-  'S3:9': ['keep＋V-ing（一直做）：keeps studying。', 'learned-gerund'],
-  'S3:10': ['hate 後面接 to＋原形或 V-ing 都可以，選項裡只有 to do 寫法正確。', '', 'like／love／hate／begin 後面兩種都可以。', 'I hate to wait. = I hate waiting.'],
-  'S3:11': ['be good at＋V-ing → making；can’t wait to＋原形 → to eat。', ...TF_CAN_WAIT],
-  'S3:12': ['Reading comic books 是一件事（動名詞主詞），算單數，用 is。', '', '動名詞當主詞算單數。', 'Playing games is fun.'],
-  'S3:13': ['It is easy for＋人＋to＋原形：It 代替後面的 to make delicious food。', ...TF_IT],
-  'S3:14': ['ask＋人＋not to＋原形：叫我們不要吃太多糖。', ...TF_ASK_NOT],
-  'S3:15': ['句首主詞要用 V-ing；後句說玩水，所以是 Going surfing（go＋V-ing 活動）。', 'learned-gerund'],
-  'S3:16': ['「何不停下來看看花」是停下來去做另一件事：stop to look。', ...TF_STOP],
-  'S3:17': ['句首沒有主詞，是祈使句，用原形 Practice；「…, or」＝否則。', ...TF_IMP],
-  'S3:18': ['Did 已經表示過去，後面的動詞都用原形：ride…or take。', '', 'did 管過去，後面動詞回原形。', 'Did you walk or take the bus?'],
-  'S3:19': ['叫人做事的祈使句用原形開頭：Be quiet。', ...TF_IMP],
-  'S3:20': ['next weekend 是未來，用 will＋原形；去做活動是 go bike riding。', '', '未來用 will＋原形；go＋V-ing＝去做活動。', 'We will go swimming tomorrow.'],
-  'S3:21': ['After 後面沒有主詞，直接接動作用 V-ing：After finishing it。', '', 'after＋主詞＋動詞；沒有主詞時 after＋V-ing。', 'After finishing dinner, I watched TV.'],
-  'S3:22': ['begin to＋原形；and 後面第二個動作和第一個對齊，to 可以省略：to do…and (to) listen。', '', 'and 前後的動作要長得一樣。', 'He began to read and (to) write.'],
-  'S3:23': ['at that time 指過去某一刻正在做；The students 是複數，用 were cleaning。', ...TF_PAST_PROG],
-  'S3:24': ['句首沒有主詞，是祈使句，用原形 Get up；「…, and you can」＝就能。', ...TF_IMP],
-  'S3:25': ['主詞是「看小說」和「去露營」兩件事（A and B），算複數，動詞用原形 interest。', '', 'A and B 當主詞＝複數。', 'Tom and Amy like music.'],
-  'S4:1': ['回答在介紹「他是我表哥 Alan」，問「那是誰」用 Who’s。', '', '問人 Who、問東西 What、問地方 Where、問狀況 How。', 'Who’s that girl? — She is my sister.'],
-  'S4:2': ['Jeff 是第三人稱單數：否定句 doesn’t＋原形 do；肯定句動詞加 s：watches。', '', '他／她／一個人當主詞，現在式動詞加 s；否定 doesn’t＋原形。', 'He doesn’t eat fish. He eats meat.'],
-  'S4:3': ['回答是價錢 NT$10，問價錢用 How much。', '', 'How much 問錢，How many 問數量。', 'How much is it? — It’s 50 dollars.'],
-  'S4:4': ['sugar 不可數；「有一些」用 a little。many、few 只能接可數名詞。', '', '可數用 many／a few；不可數用 much／a little。', 'a little milk / a few eggs'],
-  'S4:5': ['five bags of 後面放不可數的東西，做蛋糕要的是麵粉 flour；egg、strawberry 是可數，不會說 bags of egg。', '', '一袋袋裝的多半是不可數的東西（flour、rice、sugar）。', 'two bags of rice'],
-  'S4:6': ['回答 Japan 是地方，問 Where；主詞 your favorite singer 是單數，一般動詞 come 借 does：Where does…come from?', '', '一般動詞的問句借 do／does，主詞單數用 does，動詞回原形。', 'Where does he live?'],
-  'S4:7': ['主詞是 father（一個人），用 is；Ken and Lisa’s 只是說明是誰的爸爸。', '', '看 ’s 後面的名詞決定單複數。', 'My parents’ car is red.'],
-  'S4:8': ['先答 No，後面要說出正確的東西：it is a pen；it is a pencil 跟 No 互相矛盾。', '', 'No 後面接「真正的答案」。', 'Is it a cat? — No, it is a dog.'],
-  'S4:9': ['問人家「有沒有帶一些錢」帶著期待，用 some；後面否定句「我沒有」用 any。', '', '肯定句和請求用 some；否定句和一般問句用 any。', 'I don’t have any money.'],
-  'S4:11': ['兩個形容詞的順序：新舊（old）在前，顏色（black）在後；前面已有 that，不再加 a／an。', '', '大小 → 新舊 → 顏色 → 名詞。', 'a big old red bus'],
-  'S4:12': ['Jeff 是我表哥，不是我哥哥：省略重複的 is，用 not＋名詞：my cousin, not my brother。', '', 'A, not B＝是 A，不是 B。', 'It’s a pen, not a pencil.'],
-  'S4:13': ['the girls 是複數、have 是一般動詞，問句用 Do／Don’t；後面說頭髮很短，所以答 No, they don’t；hair 不可數，用 is。', '', '一般動詞問句借 do／does；hair 不可數用 is。', 'Do they have pets? — No, they don’t.'],
-  'S4:14': ['前句 does well 是一般動詞現在式；her sister 單數，後面省略成 doesn’t（＝doesn’t do well）。', '', '前面用哪種動詞，後面就借對應的助動詞。', 'I like it, but she doesn’t.'],
-  'S4:15': ['老師在教室「裡面的前方」教唱歌，用 in the front of；in front of 是在某物外面的前方。', '', 'in the front of＝在裡面的前面；in front of＝在外面的前方。', 'The teacher is in the front of the classroom.'],
-  'S4:16': ['代替前面的 the books（複數），用 they，所以動詞是 look。', '', '代名詞要和它代替的名詞單複數一致。', 'I like these shoes. They are cool.'],
-  'S4:18': ['Where is 後面要接單數；Ben and Joe’s mom 是兩人共同的一位媽媽。your dad and mom 是兩個人，要用 are；uniform、comic book 前面少了冠詞。', '', '單數用 is，兩個人以上用 are。', 'Where is Amy and Ben’s mom?'],
-  'S4:19': ['A or B 當主詞，動詞跟最靠近的主詞走：靠近的是 I，所以用 am。', '', 'or 連接的主詞，看最靠近動詞的那個。', 'You or he is right.'],
-  'S4:20': ['句子沒有主詞，是提醒人做事的祈使句，用原形 Take 開頭。', ...TF_IMP],
-  'S4:21': ['What 問「有什麼」用 is；fruit 不可數，回答 There is much fruit。', '', 'There is＋單數或不可數；There are＋複數。', 'There is some milk. / There are two apples.'],
-  'S4:22': ['food 不可數，「冰箱裡沒有食物」用 There isn’t any food；後面「我們能出去吃嗎」也對得上。', '', '不可數用 There isn’t any；可數複數用 There aren’t any。', 'There isn’t any water in the bottle.'],
-  'S4:23': ['What does your father do? 是問職業，要回答工作：He is a basketball coach。', '', 'What do／does＋人＋do? ＝問工作。', 'What does she do? — She is a nurse.'],
-  'S4:24': ['回答是「謝謝」，前一句應該是客氣地請人坐下：Take a seat, please。', '', '對話題先看下一句的回答，再回頭選。', 'Have some tea, please. — Thank you.'],
-  'S4:25': ['coffee 不可數，用 it 代替；here it is＝「在這裡」。not many、here are 都用在可數複數。', '', '不可數名詞用 it 代替。', 'Where is the milk? — Here it is.'],
-  'u30-homework-6': ['A 說臭豆腐聞起來很糟，B 說「我也怕它的味道」，用 am afraid of＋名詞。', '', 'be afraid of＋名詞＝害怕…；先看前一句的感覺是好是壞。', 'I am afraid of dogs.'],
-  'u30-weekly-4': ['「長得像媽媽」：look like＋名詞（their mother）；「看起來一樣」：look＋形容詞（the same）。', 'linking'],
-  'u30-weekly-5': ['想要「更健康」用比較級 healthier；所以鹽糖用得少 uses less；feel like＋V-ing＝想要做 → eating。', '', 'to get＋比較級＝為了變得更…；feel like＋V-ing＝想要。', 'I don’t feel like eating now.']
 };
 function teachFixFor(q) {
   const id = String(q?.[4] || '');
