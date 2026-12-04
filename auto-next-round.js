@@ -1,9 +1,14 @@
 'use strict';
-// 換日自動開新的一回：前一天（或更早）的回合已全部完成時，開網站或回到分頁就直接開今天的新回合，
-// 不再停在舊日期（例如 11/30）的「已完成」畫面。前一回沒做完就照舊繼續那一回，不動任何作答。
+// 換日自動開新的一回（家長 12/4 決定）：開網站或回到分頁時，只要作答日期已經換天，就直接開今天的新回合，
+// 不再停在舊日期的畫面。前一天沒做完的回合也一併換新：已作答的紀錄完全不動，沒作答的題目沒有作答證據，
+// 之後會再回到題目池循環出題。今天已開始、尚未完成的作答不會被打斷。
 function practiceSessionOpen() {
   try {
-    if (S.active && !S.active.complete) return true;
+    if (S.active && !S.active.complete) {
+      // 前一天遺留、沒做完的作答視為過期，不擋換日；今天的作答才擋。
+      const day = S.active.mission || S.active.extraMission || '';
+      if (!day || poolDay(day) >= date()) return true;
+    }
     if (S.battle && S.battle.phase !== 'over') return true;
     if (typeof combatState === 'function' && combatState().active) return true;
     if (typeof expansionState === 'function' && expansionState().tower?.active) return true;
@@ -17,12 +22,14 @@ function autoStartTodayRound() {
     if (typeof DurableStore === 'undefined' || !DurableStore.status().active) return false;
     const current = initCampaign().activeMissionDay;
     if (!current || poolDay(current) >= date()) return false;
-    if (practiceSessionOpen() || !poolCurrentComplete()) return false;
-    const go = page;
+    if (practiceSessionOpen()) return false;
+    const go = page, completeBase = poolCurrentComplete;
     let started = false;
     page = () => {};
+    // 前一天沒做完時，也允許開新的一回（原本要求全部完成才會開）。
+    poolCurrentComplete = () => true;
     try { started = startNextPracticeRound(); }
-    finally { page = go; }
+    finally { page = go; poolCurrentComplete = completeBase; }
     if (started) { render(); note('新的一天：已開好今天的練習。'); }
     return started;
   } catch (error) { console.warn('自動開今天的回合失敗', error); return false; }
