@@ -2,7 +2,7 @@
 // Add reviewed material only. Existing sessions keep their frozen question snapshots.
 const batch57Grammar=new Map(MATERIAL_BATCH57.grammar.map(q=>[q.id,q]));
 for(const q of MATERIAL_BATCH57.grammar)if(!EXAM_QUESTIONS.some(x=>x.id===q.id))EXAM_QUESTIONS.push(q);
-if(!EXAM_SOURCES.some(x=>x.id===MATERIAL_BATCH57.source.id))EXAM_SOURCES.push({...MATERIAL_BATCH57.source,url:'https://drive.google.com/file/d/'+MATERIAL_BATCH57.source.id+'/view'});
+if(!EXAM_SOURCES.some(x=>x.id===MATERIAL_BATCH57.source.id))EXAM_SOURCES.push({...MATERIAL_BATCH57.source,url:''});
 function batch57Question(q,scope='review'){return [q.stem,shuffled(q.options),q.answer,q.explain,q.id,'grammar',null,scope,{unit:'31',skill:q.skill,source:q.source,page:q.page,number:q.number,origin:q.origin,reference:MATERIAL_BATCH57.source.name+'｜PDF第'+q.page+'頁｜'+q.number,batch57:true}]}
 const batch57ExamQuestion=examQuestion;examQuestion=function(q,scope='review'){return batch57Grammar.has(q.id)?batch57Question(q,scope):batch57ExamQuestion(q,scope)};
 const batch57ReviewSkill=reviewSkill;reviewSkill=function(q){return batch57Grammar.get(q?.[4])?.skill||batch57ReviewSkill(q)};

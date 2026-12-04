@@ -1,6 +1,6 @@
 'use strict';
 // Reviewed, source-grounded original variants. Never reconstruct paper scores from marks.
-const CN40_SOURCE={home:'https://drive.google.com/file/d/10GpOHHmHoQ_Fwcoj10hroo6zDA9hKPSr/view',shape:'https://drive.google.com/file/d/1sEnTg9XngLFjRDuG4ks8l7wM-ffqR0G7/view',old:'小紅豆國文_專案指令與練習來源修訂_2026-11-04.md，第3、4節'};
+const CN40_SOURCE={home:'',shape:'',old:'小紅豆國文_專案指令與練習來源修訂_2026-11-04.md，第3、4節'};
 const CN40_BANK=[];
 function cn40Pair(group,concept,skill,source,reference,hint,explain,variants){variants.forEach(([stem,opts,ans],i)=>CN40_BANK.push({id:'cn40-'+group+'-'+concept+'-'+i,group,concept,skill,stem,opts,ans,hint,explain,source,reference,origin:group.startsWith('old')?'舊教材換情境': '單元30新教材改編',level:0,verified:'2026-11-10；逐項選項審查；字詞依教育部辭典／已核對專案紀錄'}))}
 cn40Pair('usage','自稱母親','敬謙稱','單元30課後練習，印刷第41頁，稱謂考點自編', 'https://dict.concised.moe.edu.tw/dictView.jsp?ID=21805','先確認說的是自己的母親，還是對方的母親。','對別人提到自己的母親可稱「家母」；「令堂」用來尊稱對方的母親。',[
