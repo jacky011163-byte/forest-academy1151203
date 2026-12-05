@@ -155,7 +155,6 @@ focusedEnglishHub = function () {
   if (!reviewedMissionsEnabled) return html;
   const finished = rewardDailyComplete(), label = missionDate().split('-r')[0];
   return html.replace('森林學院 · ' + E(missionDate()),'森林學院 · ' + E(label))
-    .replace('今天的英文冒險','今日的英文冒險')
     .replace('可以休息，進度會保存。',finished ? '本回已完成並保存。' : '可以休息，進度會保存。') +
     (finished ? '<nav class="focus-links" aria-label="自由複習">' +
       btn('自由練文法', "libraryPractice('grammar')") + btn('自由練單字', "libraryPractice('words')") + '</nav>' : '');
