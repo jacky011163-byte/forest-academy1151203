@@ -625,7 +625,8 @@ function poolCurrentComplete() {
   const key=missionDate(), round=poolRound(key);
   const english=round?['grammar','words','read'].every(task=>poolTaskResolved(round,task)):rewardDailyComplete(key);
   const cn=cn80Plan();
-  return !!english&&(round&&!round.chinese.length||cn40Complete(cn))&&!poolInProgress();
+  // 家長 12/5 決定：完成今天的英文與國文冒險＝完成每天的練習；加碼是額外的，不影響完成判斷。
+  return !!english&&(round&&!round.chinese.length||cn40Complete(cn));
 }
 function poolTaskResolved(round,task) {
   if(task==='read') return !round.passages['英文閱讀']||rewardTaskComplete(round.key,'read');
@@ -639,7 +640,8 @@ taskDone=function(task) {
   return round&&['grammar','words','read'].includes(task)?poolTaskResolved(round,task):poolBeforeTaskDone(task);
 };
 function startNextPracticeRound() {
-  if(!poolCurrentComplete()) {note('請先完成目前的兩科練習、訂正或進行中的加碼。');return false;}
+  if(!poolCurrentComplete()) {note('請先完成今天的英文與國文冒險（含訂正）。');return false;}
+  if(poolInProgress()) {note('加碼還在進行中，請先完成或結束加碼，再開下一回。');return false;}
   settleDailyRewards();
   const today=date(), key=poolNextKey(today), c=initCampaign(), current=c.activeMissionDay;
   let round;
@@ -862,7 +864,7 @@ focusedParentEnglish=function(...args) {
 function poolCompletionLine() {
   if(!poolCurrentComplete()) return '';
   const status=practicePoolStatus();
-  return '<div class="panel">'+btn('開始下一回','startNextPracticeRound()','primary')+
+  return '<div class="panel">'+(poolInProgress()?'<p>今天的冒險已完成；加碼是額外的，可以隨時休息。</p>':btn('開始下一回','startNextPracticeRound()','primary'))+
     (status.level!=='正常'?'<p>今晚會自動補新題目。</p>':'')+'</div>';
 }
 const poolBeforeEnglishHub=focusedEnglishHub;
