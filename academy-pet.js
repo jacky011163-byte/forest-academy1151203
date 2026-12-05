@@ -234,7 +234,7 @@ function academyPetPanel(subject) {
   const cleaning = careRound?.subject === subject && careRound.mode === 'clean';
   const art = cleaning ? '' : academyPetArt(pet, stage, eggPhase, motion);
   let title = subjectName + '魔法孵化室';
-  let details = '<p>第一次完成' + (subject === 'english' ? '今日的英文冒險' : '國文每日任務') + '，就會隨機領到一顆魔法蛋。領蛋那天算第 1 日。</p>';
+  let details = '<p>第一次完成' + (subject === 'english' ? '今天的英文冒險' : '國文每日任務') + '，就會隨機領到一顆魔法蛋。領蛋那天算第 1 日。</p>';
 
   if (pet) {
     title = subjectName + '夥伴 · ' + (stage ? species.name : '魔法蛋');
